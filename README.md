@@ -444,5 +444,74 @@ python scripts/evaluate_strict_baselines.py \
   --out-dir outputs/call/mechanism_closure_seed42
 ```
 
-## Paper-related
-### Figure
+## [PaperWriting] Figure 1: structural candidate selection and rendering
+
+Select five quality-controlled WT/mutant pairs from the existing seed-42 test predictions of MuSRNet and Geometry GNN. Exclude the structural examples already used in the manuscript. Selected pairs must belong to distinct 30%-sequence-identity clusters and must not reuse PDB entries.
+
+### Prerequisites
+
+Run from the repository root in the MuSRNet environment with PyMOL available as `pymol` on `PATH`. Required inputs:
+
+- `outputs/call/base_v5_seed42/predictions_test.csv`
+- `outputs/call/geometry_gnn/predictions_test.csv`
+- `data/processed/samples.pt` and `data/processed/samples/`
+- Deposited structures in `data/pdb/<pdb_id>.cif.gz`
+- `results/structural_cases/selected_cases.csv` and `selected_peak_supplement.csv` (existing manuscript cases); `selected_nonlocal_replacement.csv` is also used when present.
+
+Existing `case_sample_metrics_musrnet.csv` and `case_sample_metrics_geometry.csv` are reused; missing caches are computed from the corresponding prediction CSVs. No model training or inference is required.
+
+### Run
+
+```bash
+python scripts/structural_cases/select_main_figure_candidates.py \
+    --pdb-dir data/pdb \
+    --n 5
+```
+
+The script screens pairs with 120–300 residues, 5–20 residues with experimental displacement >1 Å, maximum experimental displacement 2.0–4.5 Å, MuSRNet AUPRC ≥0.55 and an AUPRC gain over Geometry GNN ≥0.05. It prioritizes four tiers:
+
+| Tier | Additional criteria |
+|---|---|
+| A | AUPRC ≥0.65; gain ≥0.10; experimental peak radius ≤8 Å; peak-position gap ≤5 residues; local peak error ≤0.85; global peak error ≤0.35 |
+| B | Experimental peak radius ≤8 Å; peak-position gap ≤8 residues; local peak error ≤0.85; global peak error ≤0.45 |
+| C | Experimental peak radius ≤12 Å |
+| D | Remaining pairs passing the initial filters |
+
+Tiers are assigned in order A–D. Within each tier, sort by local peak relative error (ascending), AUPRC (descending), shell-MAE (ascending) and sample ID. Apply the existing structure-quality checks (X-ray structures with resolution <3 Å, complete matched Cα atoms, continuous Cα backbone) before selecting each distinct cluster/PDB pair. Local peak error measures the relative displacement error at the experimental peak residue; global peak error compares the predicted and experimental maximum displacements.
+
+The script exports aligned full-atom PDBs using the existing 4 Å-excluded Kabsch alignment, generates PyMOL scripts, renders each PNG in a separate headless PyMOL process with a shared overlay-derived view, validates every image, and packages the results into `figure1_candidates.zip` at the repository root. Images use a transparent background, 2400 × 1800 pixels (300 dpi) and a common displacement colour scale from 0 to 2.5 Å.
+
+### Resume rendering
+
+If candidate exports already exist, generate or repair missing PNGs and rebuild the ZIP without repeating selection or structure export:
+
+```bash
+python scripts/structural_cases/select_main_figure_candidates.py --render-only
+```
+
+### Outputs
+
+```text
+results/structural_cases/figure1_candidates/
+├── all_screened_candidates.csv
+├── ranked_candidates.csv
+├── selected_main_figure_candidates.csv
+├── structure_checks.csv
+├── pymol/
+│   └── candidate_01.pml ... candidate_05.pml
+└── cases/
+    └── candidate_01/ ... candidate_05/
+        ├── metadata.json
+        ├── residues.csv
+        ├── wt.pdb
+        ├── mut.pdb
+        ├── wt_true.pdb
+        ├── wt_musrnet.pdb
+        ├── wt_geometry.pdb
+        ├── supp_overlay.png
+        ├── supp_true.png
+        ├── supp_musrnet.png
+        └── supp_geometry.png
+```
+
+`figure1_candidates.zip` contains the selected cases, rendered images, PyMOL scripts and the four candidate audit CSVs. The final archive is generated only after all selected candidates have four valid PNGs.
