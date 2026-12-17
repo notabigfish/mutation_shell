@@ -144,13 +144,13 @@ def compose():
     bottom=GridSpecFromSubplotSpec(1,2,subplot_spec=gs[2,:],wspace=.34)
     ax=fig.add_subplot(bottom[0]); ap=fig.add_subplot(bottom[1])
     for field,style in (('true','-'),('musrnet','-'),('geometry','--')):
-        ax.plot(d.position,d[field],style,color=COLORS[field],lw=1.5,label=field.title())
+        ax.plot(d.position,d[field],style,color=COLORS[field],lw=1.5,label={'true':'Observed','musrnet':'MuSRNet','geometry':'Geometry GNN'}[field])
     ax.axhline(1.0,color='#AAA',ls=':',lw=.8)
     ax.axvline(m['mutation_resi'],color='#D97706',ls=':',lw=1)
     ax.set(xlabel='Residue position',ylabel=r'C$\alpha$ displacement ($\mathrm{\AA}$)')
     ax.legend(frameon=False,ncol=3,fontsize=9,loc='upper right')
     for field,style in (('musrnet','-'),('geometry','--')):
-        ap.plot(d.position,d[f'prob_{field}'],style,color=COLORS[field],lw=1.3,label=field.title())
+        ap.plot(d.position,d[f'prob_{field}'],style,color=COLORS[field],lw=1.3,label={'true':'Observed','musrnet':'MuSRNet','geometry':'Geometry GNN'}[field])
     ap.fill_between(d.position,0,d.true_perturbed,alpha=.13,color='#D97706',label='Observed perturbed')
     ap.axvline(m['mutation_resi'],color='#D97706',ls=':',lw=1)
     ap.set(xlabel='Residue position',ylabel='Perturbed-residue probability')

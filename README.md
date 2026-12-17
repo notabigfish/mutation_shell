@@ -515,3 +515,16 @@ results/structural_cases/figure1_candidates/
 ```
 
 `figure1_candidates.zip` contains the selected cases, rendered images, PyMOL scripts and the four candidate audit CSVs. The final archive is generated only after all selected candidates have four valid PNGs.
+
+## [PaperWrting] Figure ablation | counterfactual | sensitivity | supp_multifold_gallery
+
+```bash
+python scripts/structural_cases/plot_fig4_ablation_enhanced.py
+python scripts/structural_cases/plot_fig5_counterfactual_stratification.py  figures/figure_counterfactual_stratification_v3.pdf
+python scripts/structural_cases/plot_fig6_sensitivity_generalization.py  figures/figure_sensitivity_generalization_v3.pdf
+
+python scripts/structural_cases/plot_supp_multifold_gallery.py \
+  --data-root results/structural_cases/figure1_candidates \
+  --out-prefix figure_supp_multifold_gallery_v3
+
+```

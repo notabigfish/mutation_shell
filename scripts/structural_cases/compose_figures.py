@@ -113,7 +113,17 @@ def main_figure():
         if k in shades:
             for ax in (ac,ap): ax.axvspan(i+.5,i+1.5,color=shades[k],alpha=.17,lw=0)
     for field,style in (('true','-'),('musrnet','-'),('geometry','--'),('coordinate','-.'),('af3',':')):
-        ac.plot(x.position,x[field],style,color=C[field],lw=1.1,label=field.replace('_',' ').title())
+        ac.plot(x.position,
+                x[field],
+                style,
+                color=C[field],
+                lw=1.1,
+                label={
+                    'true':'Observed',
+                    'musrnet':'MuSRNet',
+                    'geometry':'Geometry GNN',
+                    'coordinate':'Coordinate residual',
+                    'af3':'AlphaFold3'}[field])
     ac.axhline(1.,ls=':',color='#888',lw=.9)
     ac.set_ylabel(r'$d_i$ (Å)')
     ac.legend(frameon=False,ncol=3,fontsize=7.5,loc='upper right')
@@ -142,7 +152,7 @@ def main_figure():
     ax=fig.add_subplot(d[2]);subset=folds[folds.model.isin(('musrnet','af3','esmfold2'))]
     for name in ('musrnet','esmfold2','af3'):
         df=subset[subset.model==name]
-        ax.scatter(df.max_true_disp,df.max_pred_disp,color=C[name],s=8,alpha=.45,label=name)
+        ax.scatter(df.max_true_disp,df.max_pred_disp,color=C[name],s=8,alpha=.45,label={'musrnet':'MuSRNet','af3':'AlphaFold3','esmfold2':'ESMFold2'}[name])
     lim=float(max(subset.max_true_disp.max(),subset.max_pred_disp.quantile(.98)))
     ax.plot([0,lim],[0,lim],ls=':',color='#777',lw=.9)
     ax.set(xlim=(0,lim),ylim=(0,lim),xlabel='Observed max (Å)',ylabel='Predicted max (Å)')

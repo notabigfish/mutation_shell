@@ -63,6 +63,7 @@ def plot(result):
                         bottom=.08,wspace=.31,hspace=.38)
     for column,metric in enumerate(PRIMARY):
         ax=fig.add_subplot(gs[0,column]);info=fig.add_subplot(gs[1,column]);info.axis('off')
+        ax.text(-0.10, 1.09, "ab"[column], transform=ax.transAxes, fontsize=13, fontweight="bold", va="bottom", ha="left")
         rows=result[result.metric==metric].set_index('opponent')
         for y,model in enumerate(COMPARATORS):
             r=rows.loc[model]; val=r.paired_mean_difference

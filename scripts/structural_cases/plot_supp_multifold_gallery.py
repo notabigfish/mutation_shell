@@ -116,7 +116,7 @@ def build_gallery(data_root, out_dir, out_prefix="figure_supp_multifold_gallery"
             "protein": "HIV-1 Capsid NTD (CA)",
             "fold": r"All-$\alpha$ helical bundle + exposed loop",
             "highlight": r"Loop peak 3.87 Å ($S_2$, $r = 11.7$ Å)",
-            "disp_ylim": (0, 7.6),
+            "disp_ylim": (0, 8.2),
             "prob_ylim": (0, 1.0),
         },
         {
@@ -149,12 +149,12 @@ def build_gallery(data_root, out_dir, out_prefix="figure_supp_multifold_gallery"
     ]
 
     # Full-page Nature Communications Supplementary Figure: 180 x 216 mm
-    fig = plt.figure(figsize=(200 / 25.4, 216 / 25.4), facecolor="white")
+    fig = plt.figure(figsize=(180 / 25.4, 216 / 25.4), facecolor="white")
 
     outer = GridSpec(
         4, 1, figure=fig,
-        hspace=0.33,
-        left=0.025, right=0.985, top=0.945, bottom=0.095,
+        hspace=0.40,
+        left=0.025, right=0.985, top=0.930, bottom=0.092,
     )
 
     col_titles = ["WT / mutant overlay", r"Observed ($d_i$)", r"MuSRNet ($\hat{d}_i$)", "Geometry GNN"]
@@ -249,7 +249,7 @@ def build_gallery(data_root, out_dir, out_prefix="figure_supp_multifold_gallery"
         # Lower track: Perturbed-residue probability
         draw_contiguous_spans(ax_p, pos_x, pert_mask, color=COL_PERT, alpha=0.55, zorder=0)
         ax_p.axvline(mut_pos, color=COL_MUT, linestyle=":", linewidth=0.85, zorder=1)
-        ax_p.plot(pos_x, df["musrnet"] * 0 + df["prob_musrnet"], color=COL_MUSR, linewidth=0.95, zorder=4)
+        ax_p.plot(pos_x, df["prob_musrnet"], color=COL_MUSR, linewidth=0.95, zorder=4)
         ax_p.plot(pos_x, df["prob_geometry"], color=COL_GEOM, linewidth=0.80, linestyle="--", zorder=3)
 
         ax_p.set_ylim(cfg["prob_ylim"])
@@ -269,29 +269,26 @@ def build_gallery(data_root, out_dir, out_prefix="figure_supp_multifold_gallery"
         pdb_tag = f"{meta['wt_pdb_id'].upper()}:{meta['wt_chain_id']} / {meta['mut_pdb_id'].upper()}:{meta['mut_chain_id']} · {srow['mutation']}"
         res_tag = f"{length} aa · {srow['wt_resolution']:.2f}/{srow['mut_resolution']:.2f} Å"
 
-        fig.text(
-            0.025, row_top_y, cfg["letter"],
-            fontsize=9.2, fontweight="bold", color="#0F172A", ha="left", va="bottom"
-        )
-        fig.text(
-            0.044, row_top_y + 0.0008,
-            f"{cfg['protein']}  ({pdb_tag})   |   {cfg['fold']}   |   {res_tag}",
-            fontsize=6.4, fontweight="bold", color="#0F172A", ha="left", va="bottom"
-        )
-        fig.text(
-            0.985, row_top_y + 0.0008,
-            cfg["highlight"],
-            fontsize=6.0, fontweight="bold", color=COL_MUSR, ha="right", va="bottom"
-        )
+        fig.text(0.025, row_top_y + 0.009, cfg["letter"],
+                fontsize=9.2, fontweight="bold", color="#0F172A",
+                ha="left", va="bottom")
+        fig.text(0.044, row_top_y + 0.009, f"{cfg['protein']} ({pdb_tag})",
+                fontsize=6.6, fontweight="bold", color="#0F172A",
+                ha="left", va="bottom")
+        fig.text(0.985, row_top_y + 0.009, cfg["highlight"],
+                fontsize=6.0, fontweight="bold", color=COL_MUSR,
+                ha="right", va="bottom")
+        fig.text(0.044, row_top_y - 0.0035, f"{cfg['fold']}  |  {res_tag}",
+                fontsize=6.1, color="#334155", ha="left", va="bottom")
 
         # Subtle horizontal divider between rows
         if r_idx > 0:
-            sep_y = row_top_y + 0.017
+            sep_y = row_top_y + 0.024
             fig.add_artist(plt.Line2D([0.025, 0.985], [sep_y, sep_y], color="#CBD5E1", linewidth=0.65))
 
         if r_idx == 0:
             # Top column headers (once at very top of page)
-            top_hdr_y = row_top_y + 0.022
+            top_hdr_y = row_top_y + 0.028
             for ax_s, tit in zip(col_title_axes, col_titles):
                 ps = ax_s.get_position()
                 fig.text((ps.x0 + ps.x1) / 2.0, top_hdr_y, tit,
@@ -327,7 +324,6 @@ def build_gallery(data_root, out_dir, out_prefix="figure_supp_multifold_gallery"
         ncol=3, frameon=True, facecolor="#FAFBFD", edgecolor="#E2E8F0",
         fontsize=5.6, handlelength=1.4, columnspacing=0.9, borderpad=0.45, labelspacing=0.4
     )
-
     fig.savefig(out_dir / f"{out_prefix}.pdf", format="pdf", dpi=300, bbox_inches="tight", pad_inches=0.05)
     plt.close(fig)
     print(f"Saved {str(out_dir)}/{out_prefix}.pdf")
@@ -337,7 +333,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build Supplementary Multi-Fold Structural Gallery.")
     parser.add_argument("--data-root", default="/tmp/work/candidates/figure1_candidates",
                         help="Path to figure1_candidates directory.")
-    parser.add_argument("--out-prefix", default="figure_supp_multifold_gallery",
+    parser.add_argument("--out-prefix", default="figure_supp_multifold_gallery_v2",
                         help="Output filename prefix (without extension).")
     parser.add_argument("--out-dir", type=Path, default='figures')
     args = parser.parse_args()
